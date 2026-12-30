@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>導領 E 化平台｜專案時程與卡點</title>
+<meta name="claude:search" content="導領 E 化平台專案時程與卡點總表：分三個階段、依部門列出各項目的優先順序、進度與狀態，以綠、藍、黃標示已完成、進行中、待確認。內容讀自 data.json。A project timeline and status board.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-:root{--ink:#0c1526;--navy:#101d42;--line:#7fb4e6;--blue:#1257e0;--phase:#c3e6f4;--item:#dceefa;
+:root{color-scheme:light;--ink:#0c1526;--navy:#101d42;--line:#7fb4e6;--blue:#1257e0;--phase:#c3e6f4;--item:#dceefa;
  --done:#b5f2d3;--doing:#b9e0fb;--wait:#fdeb9c}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.45 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;
@@ -138,7 +139,8 @@ async function load(){
   catch(e){showError(['data.json 格式有誤，多半是少了逗號或引號，請檢查最近一次修改（'+e.message+'）'])}
 }
 $('edit').href=`https://github.com/${REPO}/edit/main/data.json`;
-$('print').onclick=e=>{e.preventDefault();window.print()};
+if(!/github\.io$|^127\./.test(location.hostname))$('print').remove(); // Artifact 內不能列印
+else $('print').onclick=e=>{e.preventDefault();window.print()};
 // 列印：固定寬度排版後等比縮放，確保一頁 A4 橫式
 addEventListener('beforeprint',()=>{const s=$('sheet');s.style.cssText='width:1500px;max-width:none;padding:0;margin:0';
   s.style.zoom=Math.min(1,1055/1500,715/s.offsetHeight);drawLinks()});
