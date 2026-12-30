@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>導領 E 化平台｜專案時程與卡點</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--ink:#0c1526;--navy:#101d42;--line:#7fb4e6;--blue:#1257e0;--phase:#c3e6f4;--item:#dceefa;
+ --done:#b5f2d3;--doing:#b9e0fb;--wait:#fdeb9c}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.45 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;
+ -webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sheet{max-width:1500px;margin:0 auto;padding:22px 24px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-bottom:4px solid #000;padding-bottom:12px;margin-bottom:12px}
+h1{margin:0;font-size:38px;line-height:1.2;font-weight:900;color:var(--navy)}
+#updated{font-size:21px;padding-left:20px;border-left:2px solid #000}
+.legend{display:flex;gap:18px;margin-left:auto}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:34px;height:22px;border-radius:5px}
+#board{position:relative}
+.phase{display:grid;grid-template-columns:150px 1fr;border-bottom:2px solid var(--line)}
+.phase>h2{margin:0;padding:12px;display:flex;align-items:center;background:var(--phase);border-right:2px solid #000;font-size:25px;line-height:1.35;font-weight:900}
+.group{display:grid;grid-template-columns:215px 1fr;padding:3px 0 3px 18px}
+.group+.group{border-top:2px solid var(--line)}
+.group h3{margin:0;padding:6px 10px 6px 0;font-size:20px;line-height:1.35;font-weight:700}
+.group h3 small{display:block;font-size:16px;color:#1230c8;font-weight:500}
+.row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:10px;padding:2px 0}
+.row+.row{border-top:1px solid #cfe2f3}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--item);border-radius:6px;padding:4px 14px}
+.item.full{grid-column:1/-1}
+.item.live{justify-self:start;background:#0b7f3f;color:#fff;font-weight:700;padding:4px 26px}
+.tag{flex:none;border:1.5px solid #1e9be0;background:#eef8ff;border-radius:7px;padding:1px 10px;font-size:15.5px}
+.detail{display:flex;align-items:center;gap:8px;min-width:0}
+.cell{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:6px;padding:4px 12px;min-width:0}
+.steps .cell{flex:1 1 auto;justify-content:center;text-align:center;text-wrap:balance}
+.badge{flex:none;font-size:14px;font-weight:700}
+.s-done{background:var(--done)}.s-doing{background:var(--doing)}.s-wait{background:var(--wait)}
+.arrow{color:var(--blue);font-weight:900;font-size:20px}
+.linked .detail{padding-right:34px}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+footer{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;border-top:4px solid #000;margin-top:10px;padding-top:9px;font-size:16px}
+footer a{color:#1230c8;margin-left:14px}
+#error{display:none;border:2px solid #b3261e;background:#fdecea;border-radius:8px;padding:12px 16px;margin-bottom:12px}
+@media screen and (max-width:900px){
+ #sheet{padding:14px 12px}h1{font-size:26px}#updated{font-size:16px;border:0;padding:0}.legend{margin-left:0}
+ .phase{display:block;border:0}.phase>h2{border:0;border-radius:6px;font-size:21px;padding:8px 12px;margin-top:12px}
+ .group{display:block;padding:6px 0}.row{grid-template-columns:minmax(0,1fr);gap:4px;padding:6px 0}
+ .detail{flex-wrap:wrap}.steps{flex-direction:column;align-items:stretch}.arrow{text-align:center;transform:rotate(90deg)}
+ .linked .detail{padding-right:0}#links{display:none}
+}
+@page{size:A4 landscape;margin:8mm}
+@media print{footer nav{display:none}#sheet{width:1500px;max-width:none;padding:0;margin:0}}
+</style>
+</head>
+<body>
+<main id="sheet">
+ <div id="error" role="alert"></div>
+ <header><h1 id="title"></h1><div id="updated"></div>
+  <div class="legend"><span><i class="s-done"></i>已完成</span><span><i class="s-doing"></i>進行中</span><span><i class="s-wait"></i>待確認</span></div>
+ </header>
+ <div id="board"></div>
+ <footer><span id="note"></span><nav><a id="edit" target="_blank" rel="noopener">編輯內容</a><a href="#" id="print">列印／存 PDF</a></nav></footer>
+</main>
+<script>
+const REPO='elisalinlion2000-byte/tle-timeline';
+const STATUS={'已完成':'s-done','進行中':'s-doing','待確認':'s-wait'};
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+let warnings=[],last='';
+function cell(text,status,badge){
+  const c=el('div','cell');c.append(el('span','',text));
+  if(status){
+    if(STATUS[status])c.classList.add(STATUS[status]);
+    else warnings.push(`「${text}」的狀態「${status}」不在 已完成／進行中／待確認 之中`);
+    if(badge)c.append(el('span','badge',status));
+  }
+  return c;
+}
+function row(r){
+  const out=el('div','row'),live=r.item==='已上線',steps=r.steps||[],has=r.detail||steps.length||r.status;
+  const it=el('div','item'+(live?' live':'')+(has?'':' full'));
+  it.append(el('span','',r.item||''));if(r.tag)it.append(el('span','tag',r.tag));
+  out.append(it);
+  if(has){
+    const d=el('div','detail'+(steps.length?' steps':''));
+    if(steps.length)steps.forEach((s,i)=>{if(i&&r.arrow)d.append(el('span','arrow','→'));d.append(cell(s.text||'',s.status))});
+    else d.append(cell(r.detail||'',r.status,true));
+    if(r.link)d.dataset.link=r.link
+    out.append(d);
+  }
+  return out;
+}
+function render(d){
+  warnings=[];
+  const board=el('div');
+  (d.phases||[]).forEach(p=>{
+    const ph=el('section','phase'),gs=el('div');ph.append(el('h2','',p.name));
+    (p.groups||[]).forEach(g=>{
+      const ge=el('div','group'),h=el('h3','',g.name),rs=el('div');
+      if(g.sub)h.append(el('small','',g.sub));
+      (g.rows||[]).forEach(r=>rs.append(row(r)));
+      ge.append(h,rs);gs.append(ge);
+    });
+    ph.append(gs);board.append(ph);
+  });
+  $('title').textContent=document.title=d.title||'';
+  $('updated').textContent=d.updated?d.updated+' 更新':'';
+  $('note').textContent=d.note||'';
+  $('board').replaceChildren(...board.childNodes);
+  drawLinks();
+}
+function drawLinks(){
+  $('links')?.remove();
+  const b=$('board'),z=b.offsetWidth?b.getBoundingClientRect().width/b.offsetWidth:1,box=b.getBoundingClientRect(),by=new Map();
+  b.querySelectorAll('[data-link]').forEach(e=>{const k=e.dataset.link;by.has(k)||by.set(k,[]);by.get(k).push(e)});
+  b.classList.toggle('linked',[...by.values()].some(v=>v.length>1));
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.id='links';
+  [...by.values()].filter(v=>v.length>1).forEach((v,n)=>{
+    const x=b.offsetWidth-4-n*7,x0=b.offsetWidth-26;
+    const ys=v.map(e=>{const r=e.getBoundingClientRect();return((r.top+r.bottom)/2-box.top)/z});
+    const p=document.createElementNS(ns,'path');
+    p.setAttribute('d',ys.map(y=>`M${x0} ${y}H${x}`).join('')+`M${x} ${ys[0]}V${ys.at(-1)}`);
+    p.setAttribute('fill','none');p.setAttribute('stroke','#1257e0');p.setAttribute('stroke-width','3');svg.append(p);
+    ys.forEach(y=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x0);c.setAttribute('cy',y);c.setAttribute('r',6);c.setAttribute('fill','#1257e0');svg.append(c)});
+  });
+  b.append(svg);
+}
+function showError(lines){$('error').style.display=lines.length?'block':'none';$('error').textContent=lines.join('；')}
+async function load(){
+  let text;
+  try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);text=await r.text()}
+  catch(e){if(!last)showError(['內容讀取失敗，請重新整理']);return}
+  if(text===last)return;
+  try{render(JSON.parse(text));last=text;showError(warnings)}
+  catch(e){showError(['data.json 格式有誤，多半是少了逗號或引號，請檢查最近一次修改（'+e.message+'）'])}
+}
+$('edit').href=`https://github.com/${REPO}/edit/main/data.json`;
+$('print').onclick=e=>{e.preventDefault();window.print()};
+// 列印：固定寬度排版後等比縮放，確保一頁 A4 橫式
+addEventListener('beforeprint',()=>{const s=$('sheet');s.style.cssText='width:1500px;max-width:none;padding:0;margin:0';
+  s.style.zoom=Math.min(1,1055/1500,715/s.offsetHeight);drawLinks()});
+addEventListener('afterprint',()=>{$('sheet').style.cssText='';drawLinks()});
+addEventListener('resize',drawLinks);
+document.fonts?.ready.then(drawLinks);
+load();setInterval(load,300000);
+</script>
+</body>
+</html>
