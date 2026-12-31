@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>導領 E 化平台｜專案時程與卡點</title>
-<meta name="claude:search" content="導領 E 化平台專案時程與卡點總表：分三個階段、依部門列出各項目的優先順序、進度與狀態，以綠、藍、黃標示已完成、進行中、待確認。內容讀自 data.json。A project timeline and status board.">
+<meta name="claude:search" content="導領 E 化平台專案時程與卡點總表：分階段、依部門列出各項目的優先順序、進度與狀態，以綠、藍、黃標示已完成、進行中、待確認。內容讀自 data.json。A project timeline and status board.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -30,26 +30,50 @@ h1{margin:0;font-size:38px;line-height:1.2;font-weight:900;color:var(--navy)}
 .group h3 small{display:block;font-size:16px;color:#1230c8;font-weight:500}
 .row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:10px;padding:2px 0}
 .row+.row{border-top:1px solid #cfe2f3}
-.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--item);border-radius:6px;padding:4px 14px}
+.item{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;background:var(--item);border-radius:6px;padding:4px 10px}
 .item.full{grid-column:1/-1}
 .item.live{justify-self:start;background:#0b7f3f;color:#fff;font-weight:700;padding:4px 26px}
-.tag{flex:none;border:1.5px solid #1e9be0;background:#eef8ff;border-radius:7px;padding:1px 10px;font-size:15.5px}
+.tag{flex:none;border:1.5px solid #1e9be0;background:#eef8ff;border-radius:7px;padding:1px 7px;font-size:15.5px}
 .detail{display:flex;align-items:center;gap:8px;min-width:0}
 .cell{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:6px;padding:4px 12px;min-width:0}
 .steps .cell{flex:1 1 auto;padding:4px 8px;justify-content:center;text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.steps.many{flex-wrap:wrap}.steps.many .cell{flex:1 1 30%}
+.steps .br{flex:0 0 100%;height:0;margin-top:-8px}
 .badge{flex:none;font-size:14px;font-weight:700}
 .s-done{background:var(--done)}.s-doing{background:var(--doing)}.s-wait{background:var(--wait)}
+.cell.alert{background:#fdecea;color:#b3261e;font-weight:700}
+.grid{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.grid th,.grid td{padding:4px 12px;text-align:left;border-bottom:1px solid #cfe2f3;word-break:keep-all}
+.grid thead th{background:var(--item);font-size:15.5px;font-weight:700}
+.grid tbody th{font-weight:700;white-space:nowrap}
+.grid td:nth-child(n+4){white-space:nowrap}
+.grid .total>*{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
+.grid .badge{display:inline-block;border-radius:6px;padding:1px 10px}
+.detail.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 8px}
+.ranks .cell{justify-content:flex-start;gap:8px;height:100%;padding:4px 8px;background:var(--item)}
+.rank{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:15.5px;line-height:1;font-weight:700}
+.rank.none{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.detail.chart{flex-flow:column nowrap;align-items:stretch;gap:4px}
+.chart .cell{flex:none}
+.bars{padding:4px 12px}
+.bar{display:grid;grid-template-columns:40px 72px minmax(0,1fr) 48px;align-items:center;gap:8px;padding:2px 0}
+.bar.start:not(:first-child){border-top:1px solid #cfe2f3;margin-top:4px;padding-top:6px}
+.bar b{font-size:15.5px;font-weight:700}
+.track{height:16px;border-radius:5px;background:var(--item);overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue)}
+.bar .value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .arrow{color:var(--blue);font-weight:900;font-size:20px}
 .linked .detail{padding-right:34px}
 #links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 footer{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;border-top:4px solid #000;margin-top:10px;padding-top:9px;font-size:16px}
 footer a{color:#1230c8;margin-left:14px}
 #error{display:none;border:2px solid #b3261e;background:#fdecea;border-radius:8px;padding:12px 16px;margin-bottom:12px}
+@media screen and (max-width:1360px){.grid{font-size:15px}.grid th,.grid td{padding:4px 6px}.grid .badge{padding:1px 5px}}
 @media screen and (max-width:900px){
  #sheet{padding:14px 12px}h1{font-size:26px}#updated{font-size:16px;border:0;padding:0}.legend{margin-left:0}
  .phase{display:block;border:0}.phase>h2{border:0;border-radius:6px;font-size:21px;padding:8px 12px;margin-top:12px}
  .group{display:block;padding:6px 0}.row{grid-template-columns:minmax(0,1fr);gap:4px;padding:6px 0}
- .detail{flex-wrap:wrap}.steps{flex-direction:column;align-items:stretch}.arrow{text-align:center;transform:rotate(90deg)}
+ .detail{flex-wrap:wrap}.steps{flex-direction:column;align-items:stretch}.steps.many{flex-wrap:nowrap}.steps.many .cell{flex:1 1 auto}.steps .br{display:none}.grid{font-size:15px}.grid th,.grid td{padding:5px 6px}.grid td{word-break:normal}.grid .badge{padding:1px 5px}.arrow{text-align:center;transform:rotate(90deg)}
  .linked .detail{padding-right:0}#links{display:none}
 }
 @page{size:A4 landscape;margin:8mm}
@@ -80,14 +104,55 @@ function cell(text,status,badge){
   }
   return c;
 }
+function chart(r){
+  const d=el('div','detail chart'),bs=el('div','bars');
+  if(r.detail||r.status)d.append(cell(r.detail||'',r.status,true));
+  r.bars.forEach(b=>{
+    const v=Number(b.value),ok=b.value!=null&&b.value!==''&&v>=0&&v<=100;
+    if(!ok)warnings.push(`「${b.label}」的完成率要填 0 到 100 的數字`);
+    const e=el('div','bar'+(b.group?' start':'')),t=el('span','track'),f=el('i');
+    f.style.width=(ok?v:0)+'%';t.append(f);
+    e.append(el('b','',b.group||''),el('span','',b.label||''),t,el('span','value',ok?v+'%':'—'));bs.append(e);
+  });
+  d.append(bs);if(r.focus)d.append(cell(r.focus));
+  return d;
+}
+function grid(r){
+  const d=el('div','detail'),t=el('table','grid'),hd=el('thead'),hr=el('tr'),bd=el('tbody');
+  (r.head||[]).forEach(h=>{const e=el('th','',h);e.scope='col';hr.append(e)});hd.append(hr);
+  r.table.forEach(x=>{
+    const tr=el('tr',x.total?'total':'');
+    (x.cells||[]).forEach((c,i)=>{const e=el(i?'td':'th','',c);if(!i)e.scope='row';tr.append(e)});
+    const s=el('td');
+    if(x.status){
+      if(!STATUS[x.status])warnings.push(`「${(x.cells||[])[0]||''}」的狀態「${x.status}」不在 已完成／進行中／待確認 之中`);
+      s.append(el('span','badge '+(STATUS[x.status]||''),x.status));
+    }
+    tr.append(s);bd.append(tr);
+  });
+  t.append(hd,bd);d.append(t);
+  return d;
+}
+function ranks(r){
+  const d=el('div','detail ranks');
+  r.ranks.forEach(x=>{
+    const c=cell(x.text||'',x.status),n=el('span','rank'+(x.rank?'':' none'),x.rank||'–');
+    n.setAttribute('role','img');n.setAttribute('aria-label',x.rank?'優先 '+x.rank:'未排序');
+    c.prepend(n);d.append(c);
+  });
+  return d;
+}
 function row(r){
-  const out=el('div','row'),live=r.item==='已上線',steps=r.steps||[],has=r.detail||steps.length||r.status;
+  const out=el('div','row'),live=r.item==='已上線',steps=r.steps||[],bars=r.bars||[],has=r.detail||steps.length||bars.length||r.table||r.ranks||r.status;
   const it=el('div','item'+(live?' live':'')+(has?'':' full'));
   it.append(el('span','',r.item||''));if(r.tag)it.append(el('span','tag',r.tag));
   out.append(it);
-  if(has){
-    const d=el('div','detail'+(steps.length?' steps':''));
-    if(steps.length)steps.forEach((s,i)=>{if(i&&r.arrow)d.append(el('span','arrow','→'));d.append(cell(s.text||'',s.status))});
+  if(bars.length)out.append(chart(r));
+  else if(r.table)out.append(grid(r));
+  else if(r.ranks)out.append(ranks(r));
+  else if(has){
+    const d=el('div','detail'+(steps.length?' steps':'')+(steps.length>4&&!r.arrow?' many':''));
+    if(steps.length)steps.forEach((s,i)=>{if(s.break)d.append(el('i','br'));if(i&&r.arrow)d.append(el('span','arrow','→'));const c=cell(s.text||'',s.status);if(s.alert)c.classList.add('alert');d.append(c)});
     else d.append(cell(r.detail||'',r.status,true));
     if(r.link)d.dataset.link=r.link
     out.append(d);
